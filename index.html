@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سفير السيارات الكورية - لوحة التحكم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #f8fafc; }
+        .royal-green { background-color: #003d33; }
+        .royal-gold { color: #d4af37; }
+        .bg-gold { background-color: #d4af37; }
+        
+        .card-shadow { box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .hidden-page { display: none; }
+
+        /* أيقونات الحالة */
+        .status-badge {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            #detailsPage { display: block !important; padding: 0 !important; }
+            .print-full-width { width: 100% !important; max-width: 100% !important; margin: 0 !important; border: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <header class="bg-white border-b sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 royal-green rounded-xl flex items-center justify-center">
+                    <svg class="w-8 h-8 royal-gold" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black text-[#003d33]">سفير السيارات الكورية</h1>
+                    <p class="text-[10px] text-[#d4af37] font-bold uppercase tracking-wider">Korean Car Ambassador</p>
+                </div>
+            </div>
+            <button onclick="toggleAdmin()" class="royal-green text-white px-6 py-2.5 rounded-xl font-bold text-sm border-2 border-[#d4af37]/30 hover:scale-105 transition-all">
+                + إضافة عرض جديد
+            </button>
+        </div>
+    </header>
+
+    <!-- لوحة الإدخال -->
+    <section id="adminPanel" class="hidden-page max-w-4xl mx-auto my-10 p-8 bg-white rounded-[2rem] card-shadow border border-slate-100 no-print">
+        <h2 class="text-2xl font-black text-[#003d33] mb-6">بيانات السيارة الجديدة</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <input type="text" id="carName" placeholder="اسم السيارة (مثال: هيونداي سوناتا)" class="w-full p-4 bg-slate-50 border rounded-2xl outline-none focus:border-[#d4af37]">
+            <input type="text" id="carPrice" placeholder="السعر بالدولار (مثال: 14,500)" class="w-full p-4 bg-slate-50 border rounded-2xl outline-none focus:border-[#d4af37]">
+            <input type="text" id="carYear" placeholder="سنة الصنع (مثال: 2022)" class="w-full p-4 bg-slate-50 border rounded-2xl outline-none focus:border-[#d4af37]">
+            <input type="text" id="carKm" placeholder="الممشى (مثال: 50,000 كم)" class="w-full p-4 bg-slate-50 border rounded-2xl outline-none focus:border-[#d4af37]">
+            <div class="md:col-span-2">
+                <label class="block mb-2 text-sm font-bold text-slate-600">صورة السيارة الرئيسية</label>
+                <input type="file" onchange="handleFile(this)" class="w-full p-3 bg-slate-50 border-2 border-dashed rounded-2xl">
+            </div>
+            <button onclick="saveCar()" class="md:col-span-2 bg-[#d4af37] text-[#003d33] py-4 rounded-2xl font-black text-lg hover:brightness-105 transition-all">حفظ العرض ونشره</button>
+        </div>
+    </section>
+
+    <!-- المعرض الرئيسي -->
+    <main id="mainPage" class="max-w-7xl mx-auto px-4 py-12">
+        <div id="carsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- السيارات تظهر هنا -->
+        </div>
+        <div id="emptyState" class="text-center py-20 opacity-30">
+            <p class="text-2xl font-bold">لا توجد سيارات حالياً، ابدأ بإضافة سيارة من الأعلى</p>
+        </div>
+    </main>
+
+    <!-- صفحة التفاصيل والطباعة -->
+    <div id="detailsPage" class="hidden-page pb-20">
+        <div class="max-w-4xl mx-auto px-4 py-8">
+            <!-- شريط التحكم العلوي -->
+            <div class="flex justify-between items-center mb-8 no-print">
+                <button onclick="showMain()" class="text-slate-500 font-bold hover:text-[#003d33] flex items-center gap-2">
+                    <span>→</span> العودة للمعرض
+                </button>
+                <button onclick="window.print()" class="bg-[#d4af37] text-white px-8 py-3 rounded-xl font-black shadow-lg flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    حفظ بصيغة PDF
+                </button>
+            </div>
+
+            <!-- التقرير المطبوع -->
+            <div class="bg-white rounded-[2.5rem] overflow-hidden card-shadow print-full-width">
+                <div class="p-10 border-b flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 id="detTitle" class="text-4xl font-black text-[#003d33]"></h2>
+                        <p id="detSub" class="text-slate-400 mt-2 font-bold"></p>
+                    </div>
+                    <div class="text-right md:text-left bg-slate-50 md:bg-transparent p-4 md:p-0 rounded-2xl w-full md:w-auto">
+                        <span class="text-xs font-black text-slate-400 block uppercase">Estimated Price</span>
+                        <span id="detPrice" class="text-4xl font-black text-[#d4af37]"></span>
+                    </div>
+                </div>
+
+                <!-- معرض الصور المصغر -->
+                <div class="p-8 bg-slate-50">
+                    <h4 class="font-black mb-6 text-[#003d33] flex items-center gap-2">
+                        <span class="w-2 h-2 bg-gold rounded-full"></span>
+                        صور المعاينة الميدانية:
+                    </h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="detGallery">
+                        <!-- صور مولدة تلقائياً للمعاينة -->
+                    </div>
+                </div>
+
+                <!-- تفاصيل الحالة -->
+                <div class="p-10 grid md:grid-cols-2 gap-12">
+                    <div>
+                        <h4 class="font-black text-xl mb-6 flex items-center gap-2 text-[#003d33]">
+                            <span class="w-1.5 h-6 bg-gold rounded-full"></span>
+                            المواصفات الفنية
+                        </h4>
+                        <div class="space-y-4">
+                            <div class="flex justify-between p-4 bg-slate-50 rounded-xl border border-slate-100"><span class="text-slate-500">سنة الصنع</span><span id="specYear" class="font-bold"></span></div>
+                            <div class="flex justify-between p-4 bg-slate-50 rounded-xl border border-slate-100"><span class="text-slate-500">الممشى</span><span id="specKm" class="font-bold"></span></div>
+                            <div class="flex justify-between p-4 bg-slate-50 rounded-xl border border-slate-100"><span class="text-slate-500">نوع الوقود</span><span class="font-bold">ديزل / Diesel</span></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-xl mb-6 text-[#003d33]">دليل رموز الفحص</h4>
+                        <div class="flex gap-4 bg-white p-6 rounded-2xl border border-slate-100">
+                            <div class="text-center"><div class="status-badge bg-red-500 mx-auto">X</div><span class="text-[10px] mt-2 font-black block">تغيير</span></div>
+                            <div class="text-center"><div class="status-badge bg-amber-500 mx-auto">W</div><span class="text-[10px] mt-2 font-black block">رش دهان</span></div>
+                            <div class="text-center"><div class="status-badge bg-emerald-500 mx-auto">R</div><span class="text-[10px] mt-2 font-black block">وكالة</span></div>
+                        </div>
+                        
+                        <!-- زر الواتساب للتواصل -->
+                        <div class="mt-10 no-print">
+                            <a id="whatsappLink" href="#" target="_blank" class="flex items-center justify-center gap-3 bg-[#25D366] text-white py-5 rounded-2xl font-black text-xl hover:scale-105 transition-all shadow-xl shadow-[#25D366]/20">
+                                <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.174.347-.217.462-.217s.231.002.332.007c.108.005.249-.041.39-.377.144-.342.491-1.198.535-1.285.043-.087.072-.188.014-.304s-.29-.304-.434-.462c-.144-.159-.303-.332-.434-.457-.145-.137-.29-.283-.123-.572.167-.289.741-1.222 1.597-1.983.856-.761 1.58-1.16 1.83-1.16s.462.159.578.334c.116.174.462 1.15.521 1.266.058.117.087.246.014.39-.072.144-.108.232-.217.362-.11.129-.224.225-.332.332-.108.11-.232.227-.087.462.144.234.641 1.054 1.373 1.705.944.838 1.744 1.096 1.99 1.21.246.116.39.087.535-.072s.636-.738.809-.998c.174-.26.347-.217.579-.129s1.474.694 1.734.824c.261.13.434.195.492.296.058.101.058.586-.086.991z"/></svg>
+                                استفسار عبر واتساب
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- فوتر التقرير المطبوع -->
+                <div class="p-6 royal-green text-center">
+                    <p class="text-white font-black text-sm">سفير السيارات الكورية | 🇰🇷 فحص - شحن - ثقة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cars = [];
+        let currentImg = "";
+        const MY_PHONE = "966545434645"; // رقم الواتساب الخاص بك
+
+        function toggleAdmin() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('hidden-page');
+            if(!panel.classList.contains('hidden-page')) panel.scrollIntoView({behavior:'smooth'});
+        }
+
+        function handleFile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => currentImg = e.target.result;
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveCar() {
+            const name = document.getElementById('carName').value;
+            const price = document.getElementById('carPrice').value;
+            const year = document.getElementById('carYear').value;
+            const km = document.getElementById('carKm').value;
+
+            if(!name || !price) return alert("يرجى إكمال البيانات الأساسية");
+
+            const newCar = {
+                name, price, year, km, 
+                img: currentImg || "https://images.unsplash.com/photo-1542362567-b05503f3f5f4?q=80&w=1000"
+            };
+
+            cars.push(newCar);
+            renderCars();
+            toggleAdmin();
+            clearInputs();
+        }
+
+        function clearInputs() {
+            document.getElementById('carName').value = "";
+            document.getElementById('carPrice').value = "";
+            document.getElementById('carYear').value = "";
+            document.getElementById('carKm').value = "";
+            currentImg = "";
+        }
+
+        function renderCars() {
+            const grid = document.getElementById('carsGrid');
+            const empty = document.getElementById('emptyState');
+            
+            grid.innerHTML = "";
+            empty.style.display = cars.length === 0 ? "block" : "none";
+
+            cars.forEach((car, index) => {
+                grid.innerHTML += `
+                    <div class="bg-white rounded-[2rem] overflow-hidden card-shadow group hover:translate-y-[-5px] transition-all border border-slate-50 cursor-pointer" onclick="showDetails(${index})">
+                        <div class="h-60 relative overflow-hidden">
+                            <img src="${car.img}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute bottom-4 right-4 bg-white/95 backdrop-blur px-5 py-2 rounded-2xl font-black text-[#003d33] shadow-lg border border-[#d4af37]/20">
+                                $ ${car.price}
+                            </div>
+                        </div>
+                        <div class="p-8">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-2xl font-black text-[#003d33] group-hover:text-[#d4af37] transition-colors">${car.name}</h3>
+                                <span class="bg-slate-50 text-[#d4af37] px-3 py-1 rounded-lg text-xs font-black border border-[#d4af37]/10">${car.year}</span>
+                            </div>
+                            <p class="text-slate-400 font-bold mb-6 italic">${car.km} • تقرير فحص كوري</p>
+                            
+                            <button class="w-full royal-green text-white py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:brightness-110 transition-all">
+                                إظهار التفاصيل الكاملة
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function showDetails(index) {
+            const car = cars[index];
+            document.getElementById('mainPage').classList.add('hidden-page');
+            document.getElementById('detailsPage').classList.remove('hidden-page');
+
+            document.getElementById('detTitle').innerText = car.name;
+            document.getElementById('detSub').innerText = `${car.year} | ${car.km} | فحص شركة المزاد`;
+            document.getElementById('detPrice').innerText = "$ " + car.price;
+            document.getElementById('specYear').innerText = car.year;
+            document.getElementById('specKm').innerText = car.km;
+
+            // تحديث رابط الواتساب بالرقم الجديد والرسالة
+            const message = `السلام عليكم، أرغب في الاستفسار عن سيارة ${car.name} موديل ${car.year} المعروضة في سفير السيارات الكورية.`;
+            document.getElementById('whatsappLink').href = `https://wa.me/${MY_PHONE}?text=${encodeURIComponent(message)}`;
+
+            // ملء المعرض بصور تجريبية
+            const gallery = document.getElementById('detGallery');
+            gallery.innerHTML = "";
+            for(let i=0; i<7; i++) {
+                gallery.innerHTML += `<div class="aspect-square rounded-xl bg-white border overflow-hidden shadow-sm"><img src="${car.img}" class="w-full h-full object-cover"></div>`;
+            }
+            gallery.innerHTML += `<div class="aspect-square rounded-xl royal-green flex items-center justify-center text-white text-[10px] font-black text-center p-2 border-2 border-[#d4af37]/30">+34 صورة إضافية</div>`;
+
+            window.scrollTo(0, 0);
+        }
+
+        function showMain() {
+            document.getElementById('mainPage').classList.remove('hidden-page');
+            document.getElementById('detailsPage').classList.add('hidden-page');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
